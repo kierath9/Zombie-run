@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Zombie Run</title>
+<style>
+  body {
+    height: 100vh;
+    overflow: hidden;
+    margin: 0;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-image: url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRnYaQpM4jK19EVks4Mw3rKBjamcjJlmamlfoEwAvYrpg&s=10");
+    font-family: Arial, sans-serif;
+    color: white;
+  }
+
+  .startButtonDesign {
+    position: fixed;
+    bottom: 200px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 25px 60px;
+    font-size: 20px;
+    background-color: #4CAF50;
+    color: white;
+    border: 2px solid white;
+    cursor: pointer;
+    z-index: 25;
+  }
+
+  .titleZombieRunTxt {
+    background-color: olive;
+    position: absolute;
+    top: 40px;
+    right: 20px;
+    margin: 0;
+    padding: 6px 12px;
+  }
+
+  .avatarImg {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 140px;
+    height: auto;
+  }
+
+  .WASDImg {
+    position: fixed;
+    top: 80%;
+    left: 80%;
+    transform: translate(-75%, -75%);
+    width: 300px;
+    height: auto;
+  }
+
+  .commonSwordImgFormat { 
+    width: 110px;
+    height: auto;
+    position: fixed;
+    top: 80px; 
+    left: 20px; 
+  }
+
+  .uncommonSwordImgFormat { 
+    width: 150px; 
+    height: auto; 
+    position: fixed; 
+    top: 80px; 
+    left: 180px; 
+  }
+
+  .rareSwordImgFormat { 
+    width: 150px; 
+    height: auto; 
+    position: fixed; 
+    top: 80px; 
+    left: 380px; 
+  }
+
+  .epicSwordImgFormat { 
+    width: 150px; 
+    height: auto; 
+    position: fixed; 
+    top: 350px; 
+    left: 20px; 
+  }
+
+  .legendarySwordImgFormat { 
+    width: 150px; 
+    height: auto; 
+    position: fixed; 
+    top: 350px; 
+    left: 180px; 
+  }
+
+  .easyZombieImgFormat { 
+    width: 150px; 
+    height: auto; 
+    position: fixed; 
+    top: 90px; 
+    left: 650px; 
+  }
+
+  .mediumZombieImgFormat { 
+    width: 100px; 
+    height: auto; 
+    position: fixed; 
+    top: 90px; 
+    right: 600px; 
+  }
+
+  .hardZombieImgFormat {
+   width: 100px; 
+   height: auto; 
+   position: fixed; 
+   top: 90px; 
+   right: 450px; 
+  }
+
+  .spaceBarTxt {
+    background-color: cadetblue;
+    position: absolute; 
+    bottom: 110px; 
+    left: 20px; 
+  }
+
+  .spaceBarTxt1 {
+    background-color: cadetblue; 
+    position: absolute; 
+    bottom: 80px; 
+    left: 20px; 
+  }
+
+  .spaceBarTxt2 {
+    background-color: cadetblue; 
+    position: absolute; 
+    bottom: 50px; 
+    left: 20px; 
+  }
+
+  .displayTxt1 {
+  background-color: burlywood; 
+  color: black; 
+  position: absolute; 
+  top: 40px; 
+  left: 10px; 
+}
+
+.commonSwordTxtFormat { 
+  background-color: lightgray; 
+  color: black; 
+  position: absolute; 
+  left: 10px; 
+  top: 260px; 
+}
+
+.uncommonSwordTxtFormat { 
+  background-color: lightgreen; 
+  color: black;
+  position: absolute; 
+  left: 180px; 
+  top: 260px; 
+}
+
+.rareSwordTxtFormat { 
+  background-color: lightskyblue; 
+  color: black; 
+  position: absolute; 
+  left: 390px; 
+  top: 260px; 
+}
+
+.epicSwordTxtFormat { 
+  background-color: purple; 
+  position: absolute; 
+  left: 60px; 
+  top: 500px; 
+}
+
+.legendarySwordTxtFormat { 
+  background-color: darkgoldenrod; 
+  position: absolute; 
+  left: 180px; 
+  top: 500px; 
+}
+
+.easyZombieTxtFormat { 
+  background-color: green; 
+  position: absolute; 
+  left: 670px; 
+  top: 230px; 
+}
+
+.mediumZombieTxtFormat { 
+  background-color: green; 
+  position: absolute; 
+  right: 580px; 
+  top: 260px; 
+}
+
+.hardZombieTxtFormat { 
+  background-color: green; 
+  position: absolute; 
+  right: 440px; 
+  top: 260px; 
+}
+
+.zombieInfoTxt { 
+  background-color: green; 
+  position: absolute; 
+  left: 620px; 
+  top: 0px; 
+}
+
+  .xpBarOuter {
+    position: fixed;
+    bottom: 45px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 240px;
+    height: 22px;
+    background-color: rgba(0, 0, 0, 0.75);
+    border: 2px solid #4CAF50;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .xpBarFill {
+    width: 0%;
+    height: 100%;
+    background-color: #4CAF50;
+    transition: width 0.3s ease;
+  }
+
+  .xpText {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px black;
+  }
+
+  .lvlSign {
+    position: fixed;
+    bottom: 74px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #fff;
+    background-color: rgba(0, 0, 0, 0.75);
+    border: 2px solid #4CAF50;
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 40px;
+    font-weight: bold;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .resetButtonDesign {
+    position: fixed;
+    bottom: 135px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: bold;
+    background-color: #b71c1c;
+    color: white;
+    border: 2px solid #ffcdd2;
+    border-radius: 6px;
+    cursor: pointer;
+    z-index: 25;
+  }
+
+  .miniQuestsBox {
+    position: fixed;
+    right: 20px;
+    top: 90px;
+    width: 260px;
+    background: rgba(0, 0, 0, 0.85);
+    border: 2px solid #4CAF50;
+    padding: 10px;
+    color: white;
+    font-size: 12px;
+    z-index: 20;
+  }
+
+  .miniQuestRow {
+    border: 1px solid #666;
+    padding: 6px;
+    margin-top: 6px;
+    background: #1b221c;
+    cursor: pointer;
+  }
+
+  .miniDone {
+    border-color: #4CAF50;
+    color: #9cff9c;
+  }
+
+  .miniLocked {
+    opacity: 0.45;
+    border-color: #555;
+  }
+
+  #questInfo {
+    margin-top: 8px;
+    padding: 6px;
+    border: 1px solid orange;
+    background: #181e29;
+  }
+
+.googleSignInButton {
+  position: fixed;
+  width: 90px;
+  height: auto;
+}
+
+
+</style>
+</head>
+<body>
+
+<h1 class="titleZombieRunTxt">ZOMBIE RUN</h1>
+
+<h3 class="spaceBarTxt">CLICK SPACE BUTTON TO ATTACK</h3>
+<h3 class="spaceBarTxt1">AND USE THE WASD KEYS TO MOVE AROUND</h3>
+<h3 class="spaceBarTxt2">ALSO PRESS E TO PICK UP ANY WEAPONS YOU MAY FIND</h3>
+
+<h3 class="displayTxt1">THESE ARE THE DIFFERENT TYPES OF WEAPONS YOU WILL FIND</h3>
+<h4 class="commonSwordTxtFormat">COMMON SWORD</h4>
+<h4 class="uncommonSwordTxtFormat">UNCOMMON SWORD</h4>
+<h4 class="rareSwordTxtFormat">RARE SWORD</h4>
+<h4 class="epicSwordTxtFormat">EPIC SWORD</h4>
+<h4 class="legendarySwordTxtFormat">LEGENDARY SWORD</h4>
+
+<h3 class="zombieInfoTxt">THESE ARE THE DIFFERENT TYPES OF ZOMBIES YOU WILL COME ACROSS</h3>
+<h4 class="easyZombieTxtFormat">EASY ZOMBIE</h4>
+<h4 class="mediumZombieTxtFormat">MEDIUM ZOMBIE</h4>
+<h4 class="hardZombieTxtFormat">HARD ZOMBIE</h4>
+
+<div class="miniQuestsBox">
+  <b>QUESTS</b> <span id="qCounts">(0 / 4)</span>
+  <div id="qList"></div>
+  <div id="questInfo">Click a quest to see XP left.</div>
+</div>
+
+<div id="g_id_onload"
+     data-client_id="735072941139-kkn8kqbo9e7qgj1jqdr2jm09ndg349sv.apps.googleusercontent.com"
+     data-callback="handleGoogleLogin"
+     data-auto_prompt="false">
+</div>
+<div class="g_id_signin"
+     style="position:fixed; top:20px; left:260px; z-index:30;"
+     data-type="standard"
+     data-size="large"
+     data-theme="outline"
+     data-text="sign_in_with"
+     data-shape="rectangular"
+     data-logo_alignment="left">
+</div>
+
+<div class="lvlSign" id="lvlSign">lvl 1 beginner</div>
+<div class="xpBarOuter">
+  <div class="xpBarFill" id="xpFill"></div>
+  <span class="xpText" id="xpText">LVL 1 • 0 / 500 XP</span>
+</div>
+
+<button id="startBtn" class="startButtonDesign" type="button">START GAME</button>
+<button id="resetBtn" class="resetButtonDesign" type="button">RESET XP</button>
+
+<img class="hardZombieImgFormat" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3l81GHvLqxzb-3XAoGvxOqAykL-4rvaqc8UmJRSUOrQ&s=10" alt="hardZombieImg">
+<img class="mediumZombieImgFormat" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRnZ5Eg9hrm0yk_vo3kaGnxVD-ISbFE53E1AEWzYo2Xwg&s=10" alt="mediumZombieImg">
+<img class="easyZombieImgFormat" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStC19_gw6E86vhTuxDySu4BQOroL73UUPiuw-_42fKtA&s=10" alt="easyZombieImg">
+<img class="legendarySwordImgFormat" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROVFaEik-XdqAutywkCS0J9nr0ctvsjpC1ppJy7rLAaA&s=10" alt="legendarySwordImg">
+<img class="epicSwordImgFormat" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS91UilRuYi5pV57w9zz-oj24yuUsCu4FZ16EtvUMpWWg&s=10" alt="epicSwordImg">
+<img class="rareSwordImgFormat" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkfIfqPP0WXKePwp_1-Qy3uBL_Bu6CwaUF752mCu53RA&s=10" alt="rareSwordImg">
+<img class="uncommonSwordImgFormat" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzaWNhbFc-SFK2H4LSchsNB9xQWl9UPYl03S01DwXl1A&s=10" alt="uncommonSwordImg">
+<img class="commonSwordImgFormat" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQspy-AbXsGvaOV_lFtkKHD7UhrpGLiKBPqZFW_L_X_Yg&s=10" alt="commonSwordPic">
+<img class="WASDImg" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRWB0wPAuaMQXHdbMrVphKhLGA7wxjShcQahV7U6V-8WQ&s" alt="theWASDmoveKeyImg">
+<img class="avatarImg" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUqybooQsw1aZH7F7pAyvh-cg_cedmywQa6iYIr78o1g&s=10" alt="theHomeAvatar">
+
+
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script>
+
+function handleGoogleLogin(response) {
+    localStorage.setItem("zombieGoogleToken", response.credential);
+  }
+
+  function readSavedXp() {
+    var raw = localStorage.getItem("zombieRunXp");
+    var parsed = parseInt(raw || "0", 10);
+    if (isNaN(parsed) || parsed < 0) return 0;
+    return parsed;
+  }
+
+  var playerState = {
+    username: "Player1",
+    level: 1,
+    currentXP: readSavedXp(),
+    rank: "lvl 1 beginner"
+  };
+
+  var questBoard = [
+    { id: 1, title: "Rookie", goalXP: 500, desc: "Hit 500 XP by fighting zombies.", isCompleted: false },
+    { id: 2, title: "Experienced", goalXP: 1000, desc: "Survive longer and hit 1000 XP.", isCompleted: false },
+    { id: 3, title: "Pro Survivor", goalXP: 2000, desc: "Grab better swords and hit 2000 XP.", isCompleted: false },
+    { id: 4, title: "Zombie God", goalXP: 4500, desc: "Max out and hit 4500 XP.", isCompleted: false }
+  ];
+
+  var selectedQuestId = 1;
+
+  function getLevelInfo(xp) {
+    if (xp >= 4500) return { level: 6, min: 4500, max: 0, label: "lvl 6 god" };
+    if (xp >= 3000) return { level: 5, min: 3000, max: 4500, label: "lvl 5 master" };
+    if (xp >= 2000) return { level: 4, min: 2000, max: 3000, label: "lvl 4 pro" };
+    if (xp >= 1000) return { level: 3, min: 1000, max: 2000, label: "lvl 3 experienced player" };
+    if (xp >= 500)  return { level: 2, min: 500,  max: 1000, label: "lvl 2 rookie" };
+    return { level: 1, min: 0, max: 500, label: "lvl 1 beginner" };
+  }
+
+  function syncQuests() {
+    var done = 0;
+    var cur = 1;
+    var html = "";
+
+    for (var i = 0; i < questBoard.length; i++) {
+      var q = questBoard[i];
+      var goal = Number(q.goalXP);
+      if (isNaN(goal) || goal < 0) goal = 0;
+
+      if (playerState.currentXP >= goal) {
+        q.isCompleted = true;
+        done++;
+        cur = q.id + 1;
+        html += "<div class='miniQuestRow miniDone' onclick='pickQuest(" + q.id + ")'><b>Q" + q.id + ": " + q.title + "</b> (" + goal + " XP) — DONE</div>";
+      } else if (q.id === cur) {
+        q.isCompleted = false;
+        html += "<div class='miniQuestRow' onclick='pickQuest(" + q.id + ")'><b>Q" + q.id + ": " + q.title + "</b> (" + goal + " XP) — CURRENT</div>";
+      } else {
+        q.isCompleted = false;
+        html += "<div class='miniQuestRow miniLocked' onclick='pickQuest(" + q.id + ")'><b>Q" + q.id + ": " + q.title + "</b> (" + goal + " XP) — LOCKED</div>";
+      }
+    }
+
+    localStorage.setItem("zombieQuestBoard", JSON.stringify(questBoard));
+    document.getElementById("qList").innerHTML = html || "No quests.";
+    document.getElementById("qCounts").innerText = "(" + done + " / " + questBoard.length + ")";
+    pickQuest(selectedQuestId);
+  }
+
+  function pickQuest(id) {
+    selectedQuestId = id;
+    var q = questBoard[id - 1];
+    if (!q) return;
+    var left = Math.max(0, q.goalXP - playerState.currentXP);
+    document.getElementById("questInfo").innerHTML =
+      "<b>Q" + q.id + ": " + q.title + "</b><br>" +
+      q.desc + "<br>" +
+      (left === 0 ? "COMPLETED!" : "XP LEFT: " + left + " XP");
+  }
+
+  function updateHud() {
+    var xp = playerState.currentXP;
+    var info = getLevelInfo(xp);
+    playerState.level = info.level;
+    playerState.rank = info.label;
+
+    document.getElementById("lvlSign").innerText = info.label;
+    var fill = document.getElementById("xpFill");
+    var text = document.getElementById("xpText");
+
+    if (info.max === 0) {
+      fill.style.width = "100%";
+      text.innerText = "LVL " + info.level + " • " + xp + " XP (MAX)";
+    } else {
+      var pct = ((xp - info.min) / (info.max - info.min)) * 100;
+      if (pct < 0) pct = 0;
+      if (pct > 100) pct = 100;
+      fill.style.width = pct + "%";
+      text.innerText = "LVL " + info.level + " • " + xp + " / " + info.max + " XP";
+    }
+
+    localStorage.setItem("zombieRunXp", String(xp));
+    localStorage.setItem("zombieRunLevel", String(info.level));
+    syncQuests();
+  }
+
+  updateHud();
+
+  window.addEventListener("focus", function() {
+    playerState.currentXP = readSavedXp();
+    updateHud();
+  });
+
+  document.getElementById("startBtn").addEventListener("click", function() {
+    var info = getLevelInfo(playerState.currentXP);
+    localStorage.setItem("zombieRunXp", String(playerState.currentXP));
+    localStorage.setItem("zombieRunLevel", String(info.level));
+    window.location.assign("./game.html");
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function() {
+    playerState.currentXP = 0;
+    localStorage.setItem("zombieRunXp", "0");
+    localStorage.removeItem("zombieRunLevel");
+    selectedQuestId = 1;
+    updateHud();
+  });
+
+
+
+</script>
+</body>
+</html>

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Zombie Run - Game</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    background: #1a241b;
+    font-family: Arial, sans-serif;
+    color: white;
+  }
+
+  #hud {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    width: 240px;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.82);
+    border: 2px solid #4CAF50;
+    z-index: 20;
+  }
+
+  #barBg {
+    width: 100%;
+    height: 16px;
+    background: #333;
+    margin: 6px 0;
+  }
+
+  #xpBar {
+    width: 0%;
+    height: 100%;
+    background: #4CAF50;
+  }
+
+  #backBtn {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    padding: 10px 16px;
+    background: #b71c1c;
+    color: white;
+    border: 2px solid white;
+    font-weight: bold;
+    cursor: pointer;
+    z-index: 20;
+  }
+
+  #player {
+    position: fixed;
+    width: 90px;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+  }
+
+  .zombie {
+    position: fixed;
+    width: 75px;
+    transform: translate(-50%, -50%);
+    z-index: 8;
+  }
+
+  .sword {
+    position: fixed;
+    width: 60px;
+    transform: translate(-50%, -50%);
+    z-index: 7;
+  }
+
+  #slash {
+    position: fixed;
+    display: none;
+    border: 4px solid yellow;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 15;
+  }
+</style>
+</head>
+<body>
+
+<div id="hud">
+  <div id="lvlText">lvl 1 beginner</div>
+  <div id="barBg"><div id="xpBar"></div></div>
+  <div id="xpText">0 / 500 XP</div>
+  <div id="hpText">HP: 150</div>
+  <div id="weaponText">Sword: Common (25)</div>
+</div>
+
+<button id="backBtn" type="button">BACK TO LOBBY</button>
+<div id="slash"></div>
+<img id="player" src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUqybooQsw1aZH7F7pAyvh-cg_cedmywQa6iYIr78o1g&s=10" alt="player">
+
+<script>
+  function readSavedXp() {
+    var parsed = parseInt(localStorage.getItem("zombieRunXp") || "0", 10);
+    if (isNaN(parsed) || parsed < 0) return 0;
+    return parsed;
+  }
+
+  var xp = readSavedXp();
+  var hp = 150;
+  var px = window.innerWidth / 2;
+  var py = window.innerHeight / 2;
+  var speed = 7;
+  var keys = {};
+  var zombies = [];
+  var drops = [];
+  var spawnDelay = 2000;
+  var gameOver = false;
+
+  var swords = [
+    { name: "Common", dmg: 25, range: 110, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQspy-AbXsGvaOV_lFtkKHD7UhrpGLiKBPqZFW_L_X_Yg&s=10" },
+    { name: "Uncommon", dmg: 40, range: 125, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSzaWNhbFc-SFK2H4LSchsNB9xQWl9UPYl03S01DwXl1A&s=10" },
+    { name: "Rare", dmg: 60, range: 140, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTkfIfqPP0WXKePwp_1-Qy3uBL_Bu6CwaUF752mCu53RA&s=10" },
+    { name: "Epic", dmg: 90, range: 160, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS91UilRuYi5pV57w9zz-oj24yuUsCu4FZ16EtvUMpWWg&s=10" },
+    { name: "Legendary", dmg: 140, range: 185, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcROVFaEik-XdqAutywkCS0J9nr0ctvsjpC1ppJy7rLAaA&s=10" }
+  ];
+  var mySword = swords[0];
+
+  var playerEl = document.getElementById("player");
+  var slashEl = document.getElementById("slash");
+
+  function getLevelInfo(val) {
+    if (val >= 4500) return { level: 6, min: 4500, max: 0, label: "lvl 6 god" };
+    if (val >= 3000) return { level: 5, min: 3000, max: 4500, label: "lvl 5 master" };
+    if (val >= 2000) return { level: 4, min: 2000, max: 3000, label: "lvl 4 pro" };
+    if (val >= 1000) return { level: 3, min: 1000, max: 2000, label: "lvl 3 experienced player" };
+    if (val >= 500)  return { level: 2, min: 500,  max: 1000, label: "lvl 2 rookie" };
+    return { level: 1, min: 0, max: 500, label: "lvl 1 beginner" };
+  }
+
+  function saveAndHud() {
+    if (isNaN(xp) || xp < 0) xp = 0;
+    var info = getLevelInfo(xp);
+    localStorage.setItem("zombieRunXp", String(xp));
+    localStorage.setItem("zombieRunLevel", String(info.level));
+
+    document.getElementById("lvlText").innerText = info.label;
+    document.getElementById("hpText").innerText = "HP: " + Math.max(0, Math.ceil(hp));
+    document.getElementById("weaponText").innerText = "Sword: " + mySword.name + " (" + mySword.dmg + ")";
+
+    var bar = document.getElementById("xpBar");
+    var txt = document.getElementById("xpText");
+    if (info.max === 0) {
+      bar.style.width = "100%";
+      txt.innerText = xp + " XP (MAX)";
+    } else {
+      var pct = ((xp - info.min) / (info.max - info.min)) * 100;
+      if (pct < 0) pct = 0;
+      if (pct > 100) pct = 100;
+      bar.style.width = pct + "%";
+      txt.innerText = xp + " / " + info.max + " XP";
+    }
+  }
+
+  document.getElementById("backBtn").addEventListener("click", function() {
+    saveAndHud();
+    window.location.assign("./GameProject.html");
+  });
+
+  document.addEventListener("keydown", function(e) {
+    var k = e.key.toLowerCase();
+    keys[k] = true;
+    if (e.key === " ") {
+      e.preventDefault();
+      attack();
+    }
+    if (k === "e") pickup();
+  });
+
+  document.addEventListener("keyup", function(e) {
+    keys[e.key.toLowerCase()] = false;
+  });
+
+  function attack() {
+    if (gameOver) return;
+    slashEl.style.width = (mySword.range * 2) + "px";
+    slashEl.style.height = (mySword.range * 2) + "px";
+    slashEl.style.left = px + "px";
+    slashEl.style.top = py + "px";
+    slashEl.style.display = "block";
+    setTimeout(function() { slashEl.style.display = "none"; }, 120);
+
+    for (var i = zombies.length - 1; i >= 0; i--) {
+      var z = zombies[i];
+      if (Math.hypot(z.x - px, z.y - py) <= mySword.range) {
+        z.hp -= mySword.dmg;
+        if (z.hp <= 0) {
+          xp += z.xp;
+          z.el.remove();
+          zombies.splice(i, 1);
+          saveAndHud();
+        }
+      }
+    }
+  }
+
+  function pickup() {
+    for (var i = drops.length - 1; i >= 0; i--) {
+      var d = drops[i];
+      if (Math.hypot(d.x - px, d.y - py) <= 90) {
+        mySword = d.sword;
+        d.el.remove();
+        drops.splice(i, 1);
+        saveAndHud();
+      }
+    }
+  }
+
+  function spawnZombie() {
+    if (gameOver) return;
+    var r = Math.random();
+    var zhp = 30, zspeed = 1.3, zxp = 15;
+    var zimg = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcStC19_gw6E86vhTuxDySu4BQOroL73UUPiuw-_42fKtA&s=10";
+
+    if (r > 0.85) {
+      zhp = 110; zspeed = 2.6; zxp = 75;
+      zimg = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3l81GHvLqxzb-3XAoGvxOqAykL-4rvaqc8UmJRSUOrQ&s=10";
+    } else if (r > 0.55) {
+      zhp = 65; zspeed = 1.9; zxp = 35;
+      zimg = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRnZ5Eg9hrm0yk_vo3kaGnxVD-ISbFE53E1AEWzYo2Xwg&s=10";
+    }
+
+    var side = Math.floor(Math.random() * 4);
+    var x = Math.random() * window.innerWidth;
+    var y = Math.random() * window.innerHeight;
+    if (side === 0) y = -60;
+    if (side === 1) x = window.innerWidth + 60;
+    if (side === 2) y = window.innerHeight + 60;
+    if (side === 3) x = -60;
+
+    var img = document.createElement("img");
+    img.src = zimg;
+    img.className = "zombie";
+    document.body.appendChild(img);
+    zombies.push({ el: img, x: x, y: y, hp: zhp, speed: zspeed, xp: zxp });
+  }
+
+  function spawnSword() {
+    if (gameOver || drops.length >= 2) return;
+    var s = swords[Math.floor(Math.random() * swords.length)];
+    var x = 80 + Math.random() * (window.innerWidth - 160);
+    var y = 80 + Math.random() * (window.innerHeight - 160);
+
+    var img = document.createElement("img");
+    img.src = s.img;
+    img.className = "sword";
+    img.style.left = x + "px";
+    img.style.top = y + "px";
+    document.body.appendChild(img);
+    drops.push({ el: img, x: x, y: y, sword: s });
+  }
+
+  function spawnLoop() {
+    if (gameOver) return;
+    spawnZombie();
+    setTimeout(spawnLoop, spawnDelay);
+  }
+
+  function loop() {
+    if (gameOver) return;
+
+    if (keys["w"]) py -= speed;
+    if (keys["s"]) py += speed;
+    if (keys["a"]) px -= speed;
+    if (keys["d"]) px += speed;
+
+    px = Math.max(45, Math.min(window.innerWidth - 45, px));
+    py = Math.max(45, Math.min(window.innerHeight - 45, py));
+    playerEl.style.left = px + "px";
+    playerEl.style.top = py + "px";
+
+    for (var i = 0; i < zombies.length; i++) {
+      var z = zombies[i];
+      var dx = px - z.x;
+      var dy = py - z.y;
+      var dist = Math.hypot(dx, dy) || 1;
+      z.x += (dx / dist) * z.speed;
+      z.y += (dy / dist) * z.speed;
+      z.el.style.left = z.x + "px";
+      z.el.style.top = z.y + "px";
+
+      if (dist < 50) {
+        hp -= 0.4;
+        document.getElementById("hpText").innerText = "HP: " + Math.max(0, Math.ceil(hp));
+        if (hp <= 0) {
+          gameOver = true;
+          saveAndHud();
+          alert("You died! XP saved: " + xp);
+          window.location.assign("./GameProject.html");
+          return;
+        }
+      }
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  saveAndHud();
+  spawnSword();
+  spawnLoop();
+  setInterval(function() { if (spawnDelay > 650) spawnDelay -= 100; }, 6000);
+  setInterval(spawnSword, 7000);
+  requestAnimationFrame(loop);
+</script>
+</body>
